@@ -1,0 +1,21 @@
+{
+  "name": "payment-switch-web-tests",
+  "version": "1.0.0",
+  "description": "Playwright end to end tests for the payment switch console",
+  "scripts": {
+    "test": "playwright test --grep-invert \"@global|@visual\"",
+    "test:global": "playwright test --grep @global --workers=1",
+    "test:visual": "docker run --rm --ipc=host -v \"$PWD\":/work -w /work -e SWITCH_URL=${SWITCH_URL:-http://host.docker.internal:8000} mcr.microsoft.com/playwright:v1.65.2-noble npx playwright test --grep @visual",
+    "typecheck": "tsc",
+    "report": "playwright show-report"
+  },
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.12",
+    "typescript": "7.0.2"
+  },
+  "private": true
+}

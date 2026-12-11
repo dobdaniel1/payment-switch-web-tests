@@ -1,0 +1,61 @@
+name: web-tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # Firefox and WebKit need system libraries; the Playwright image has them all.
+  RUN: docker run --rm --network host --ipc=host -v ${{ github.workspace }}:/work -w /work -e CI=1 mcr.microsoft.com/playwright:v1.65.2-noble
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the system under test
+        uses: actions/checkout@v4
+        with:
+          repository: dobdaniel1/payment-switch-simulator
+          path: switch
+
+      - name: Start the switch
+        run: docker compose -p switchsim -f switch/docker-compose.yml up -d --build --wait
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - run: npm ci
+      - run: npx tsc
+
+      - name: Five browsers and devices, in parallel
+        run: $RUN npx playwright test --grep-invert "@global|@visual"
+
+      - name: Host controls and settlement, one at a time
+        if: success() || failure()
+        run: |
+          sudo mv playwright-report reports-parallel || true
+          $RUN npx playwright test --grep @global --workers=1
+
+      - name: Visual snapshots
+        if: success() || failure()
+        run: |
+          sudo mv playwright-report reports-global || true
+          $RUN npx playwright test --grep @visual
+
+      - name: Upload reports and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-reports
+          path: |
+            reports-*
+            playwright-report
+            test-results
+
+      - if: failure()
+        run: docker compose -p switchsim -f switch/docker-compose.yml logs api
