@@ -14,6 +14,8 @@ export class ConsolePage {
   readonly result: Locator;
   readonly batchResult: Locator;
   readonly transactions: Locator;
+  readonly rows: Locator;
+  readonly showOlder: Locator;
 
   constructor(readonly page: Page) {
     this.keyField = page.getByTestId('operator-key');
@@ -21,6 +23,8 @@ export class ConsolePage {
     this.result = page.getByTestId('result');
     this.batchResult = page.getByTestId('batch-result');
     this.transactions = page.getByTestId('transactions');
+    this.rows = this.transactions.locator('tr');
+    this.showOlder = page.getByTestId('show-older');
   }
 
   async open() {

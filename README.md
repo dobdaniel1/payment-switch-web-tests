@@ -10,12 +10,12 @@ The system under test is the console built into [payment-switch-simulator](https
 
 ## What it checks
 
-37 tests, run in up to five browsers and devices: Chromium, Firefox and WebKit on desktop, a Pixel 7 and an iPhone 15. 173 runs in all; keyboard tests skip phones, phone layout tests skip desktops, and visual tests use the Chromium engine only.
+38 tests, run in up to five browsers and devices: Chromium, Firefox and WebKit on desktop, a Pixel 7 and an iPhone 15. 178 runs in all; keyboard tests skip phones, phone layout tests skip desktops, and visual tests use the Chromium engine only.
 
 | Area | Tests | Examples |
 |---|---|---|
 | Sign-in | 5 | Check that an operator can sign in with the keyboard alone (type key, Tab, Enter) and see the console |
-| Transactions | 13 | Check that a double click on Send charges the card once |
+| Transactions | 14 | Check that Show older continues after the last row without repeating one when a sale arrives in between |
 | Switch trouble, mocked | 4 | Check that a lost answer keeps the STAN, so the retry comes back as a duplicate and the card is charged once |
 | Accessibility | 5 | Check that the console with transactions meets WCAG 2.1 AA in the dark theme |
 | Layout | 2 | Check that the page never scrolls sideways and only the transactions table does |

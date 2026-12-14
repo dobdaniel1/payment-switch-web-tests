@@ -70,4 +70,28 @@ test.describe('sending transactions', () => {
     await expect(console.result).toContainText('expiry');
     await expect(console.result).not.toContainText('4111111111111111');
   });
+
+  test('Check that Show older continues after the last row without repeating one when a sale arrives in between', async ({
+    console,
+    terminalId,
+    page,
+    api,
+  }) => {
+    const sale = (n: number) => ({
+      type: 'purchase', pan: '4111111111111111', expiry: futureExpiry(), amount: 10000, currency: '566',
+      stan: String(n).padStart(6, '0'), terminal_id: terminalId, merchant_id: 'MERCHANT0000001',
+    });
+    // One page is 25 rows, so 26 sales make sure there is an older page.
+    for (let n = 1; n <= 26; n++) expect((await api.post('/v1/transactions', { data: sale(n) })).ok()).toBeTruthy();
+    await page.reload();
+    await expect(console.rows).toHaveCount(25);
+    // With offset paging this sale would push the last row onto the next page as well.
+    expect((await api.post('/v1/transactions', { data: sale(27) })).ok()).toBeTruthy();
+
+    await console.showOlder.click();
+
+    await expect.poll(() => console.rows.count()).toBeGreaterThan(25);
+    const ids = await console.rows.evaluateAll((rows) => rows.map((r) => (r as HTMLElement).dataset.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
 });
